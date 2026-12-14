@@ -96,15 +96,25 @@ Veryfi silently ignores fields that aren't supported on a given endpoint.
 
 ## Credentials
 
-You need a Veryfi account and an API key.
+You need a Veryfi account and an API key. Veryfi offers two kinds of API key; the credential detects which one you use from the key itself.
+
+### Client-scoped keys (recommended)
+
+Client-scoped API keys start with `vrfk_` and need no username.
 
 1. Sign in to [Veryfi](https://app.veryfi.com).
 2. Go to **Settings → Keys** ([app.veryfi.com/api/settings/keys](https://app.veryfi.com/api/settings/keys/)).
-3. Copy your **CLIENT ID**, **USERNAME**, and **API KEY**.
+3. Copy your **CLIENT ID** and create or copy a client-scoped **API KEY** (starts with `vrfk_`).
 4. In n8n, add the Veryfi node to a workflow and select **Create New Credential**.
-5. Paste the three values. n8n will validate the credentials by hitting `https://api.veryfi.com/api/v8/partner/documents/schema/`.
+5. Paste the **Client ID** and **API Key**, and leave **Username** empty. n8n will validate the credentials by hitting `https://api.veryfi.com/api/v8/partner/documents/schema/`.
 
-The API key is encrypted at rest by n8n and masked in execution logs. The username cannot contain spaces or colons (it forms part of the `Authorization` header).
+The node sends `CLIENT-ID: <client id>` and `Authorization: Bearer <api key>`.
+
+### Legacy keys
+
+Legacy API keys (not starting with `vrfk_`) keep working. Fill in **Client ID**, **Username**, and **API Key** from the Keys page. The node then sends `Authorization: apikey <username>:<api key>`. The username cannot contain spaces or colons (it forms part of the `Authorization` header).
+
+The API key is encrypted at rest by n8n and masked in execution logs.
 
 For endpoints not covered by a dedicated operation, use n8n's built-in **HTTP Request** node and select **Veryfi API** as the predefined credential type — your CLIENT-ID + auth headers will be injected automatically.
 
