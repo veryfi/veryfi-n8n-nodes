@@ -30,9 +30,8 @@ export class VeryfiApi implements ICredentialType {
 			name: 'username',
 			type: 'string',
 			default: '',
-			required: true,
 			description:
-				'Your Veryfi <strong>USERNAME</strong>. Used only as part of the API authorization header (not as a domain or subdomain). Cannot contain spaces or colons.',
+				'Only needed for legacy API keys. Leave empty when using a client-scoped API key (starts with <code>vrfk_</code>). For a legacy key, enter your Veryfi <strong>USERNAME</strong>; it is used only as part of the API authorization header (not as a domain or subdomain) and cannot contain spaces or colons.',
 		},
 		{
 			displayName: 'API Key',
@@ -42,7 +41,7 @@ export class VeryfiApi implements ICredentialType {
 			default: '',
 			required: true,
 			description:
-				'Your Veryfi <strong>API KEY</strong>. Find it on the <a target="_blank" href="https://app.veryfi.com/api/settings/keys/">Keys page</a>.',
+				'Your Veryfi <strong>API KEY</strong>. Recommended: a client-scoped key (starts with <code>vrfk_</code>), which needs no username. Legacy keys also work together with the Username field. Find your keys on the <a target="_blank" href="https://app.veryfi.com/api/settings/keys/">Keys page</a>.',
 		},
 	];
 
@@ -51,7 +50,10 @@ export class VeryfiApi implements ICredentialType {
 		properties: {
 			headers: {
 				'CLIENT-ID': '={{$credentials?.clientId}}',
-				Authorization: '=apikey {{$credentials?.username}}:{{$credentials?.apiKey}}',
+				// Client-scoped keys (prefix "vrfk_") use Bearer auth with no username;
+				// legacy keys keep the "apikey <username>:<key>" format.
+				Authorization:
+					'={{ String($credentials?.apiKey ?? "").startsWith("vrfk_") ? "Bearer " + $credentials.apiKey : "apikey " + $credentials?.username + ":" + $credentials?.apiKey }}',
 				Accept: 'application/json',
 			},
 		},
